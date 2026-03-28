@@ -95,10 +95,10 @@
 
 | REQ-ID | Phase | Plan |
 |--------|-------|------|
-| AUTH-01 to AUTH-07 | Phase 1 | TBD |
-| ONBOARD-01 to ONBOARD-06 | Phase 1 | TBD |
-| ADMIN-01 to ADMIN-05 | Phase 1 | TBD |
-| RBAC-01 to RBAC-05 | Phase 1 | TBD |
-| DB-01 to DB-04 | Phase 1 | TBD |
-| API-01 to API-04 | Phase 1 | TBD |
-| FE-01 to FE-11 | Phase 1 | TBD |
+| AUTH-01 to AUTH-07 | Phase 1 | Plan 02, 06, 07 |
+| ONBOARD-01 to ONBOARD-06 | Phase 1 | Plan 03, 07 |
+| ADMIN-01 to ADMIN-05 | Phase 1 | Plan 04, 08 |
+| RBAC-01 to RBAC-05 | Phase 1 | Plan 05 |
+| DB-01 to DB-04 | Phase 1 | Plan 01 |
+| API-01 to API-04 | Phase 1 | Plan 01-05 |
+| FE-01 to FE-11 | Phase 1 | Plan 06-08 |
