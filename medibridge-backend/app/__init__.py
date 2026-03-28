@@ -38,6 +38,10 @@ def create_app(config_name='default'):
 
     # Blueprint registrations
     from .routes.auth import auth_bp
+    from .routes.onboarding import onboarding_bp
+    from .routes.admin import admin_bp
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
+    app.register_blueprint(onboarding_bp, url_prefix='/api/onboarding')
+    app.register_blueprint(admin_bp, url_prefix='/api/admin')
 
     return app
