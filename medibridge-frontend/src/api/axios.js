@@ -1,6 +1,7 @@
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
 const api = axios.create({
   baseURL: API_URL,
@@ -26,9 +27,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const status = error.response?.status;
 
-    // If 401 and not already retried
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // If 401 and not already retried, and NOT a login request
+    if (status === 401 && !originalRequest._retry && !originalRequest.url.includes('/auth/login')) {
       originalRequest._retry = true;
 
       try {
@@ -51,9 +53,16 @@ api.interceptors.response.use(
       } catch (refreshError) {
         // Refresh failed, logout user
         localStorage.clear();
+        toast.error('Session expired. Please log in again.');
         window.location.href = '/login?expired=true';
         return Promise.reject(refreshError);
       }
+    }
+
+    if (status === 429) {
+      toast.error('Too many requests. Please wait a moment and try again.');
+    } else if (status === 500) {
+      toast.error('Server error. Please try again or contact support.');
     }
 
     return Promise.reject(error);

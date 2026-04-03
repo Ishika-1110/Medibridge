@@ -4,7 +4,7 @@ def success_response(data=None, message="", status_code=200):
     """Unified success response format."""
     return jsonify({
         "success": True,
-        "data": data or {},
+        "data": data if data is not None else {},
         "message": message,
         "error": ""
     }), status_code

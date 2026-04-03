@@ -13,14 +13,19 @@ const ProtectedRoute = ({ children, allowedRoles, requiredStatus }) => {
 
     // 2. Check Role (Admin, Seller, Buyer)
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-        // Redirection based on user's current status and role
-        if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-        return <Navigate to="/dashboard" replace />;
+        return <Navigate to="/unauthorized" replace />;
     }
 
     // 3. Status Check (Pending, Approved, Rejected)
     // Only check status if user is NOT an admin
     if (user.role !== 'admin') {
+        if (user.status === 'rejected' && location.pathname !== '/rejected') {
+            return <Navigate to="/rejected" replace />;
+        }
+        if (user.status === 'pending' && location.pathname !== '/onboarding') {
+            return <Navigate to="/onboarding" replace />;
+        }
+
         if (requiredStatus) {
             if (user.status !== requiredStatus) {
                 // If user is rejected and trying to access an approved page, redirect to rejected

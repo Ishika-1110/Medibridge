@@ -16,6 +16,7 @@ const Login = () => {
     // Check if redirecting from expired session or protected route
     const from = location.state?.from?.pathname || '/';
     const isExpired = new URLSearchParams(location.search).get('expired');
+    const isRegistered = new URLSearchParams(location.search).get('registered');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -52,8 +53,13 @@ const Login = () => {
                     <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 border-b pb-4">
                         Welcome back
                     </h2>
+                    {isRegistered && (
+                        <div className="mt-2 text-center p-3 bg-green-50 text-green-700 text-sm rounded border border-green-200">
+                            Registration successful! Please sign in to complete onboarding.
+                        </div>
+                    )}
                     {isExpired && (
-                        <div className="mt-2 text-center p-2 bg-yellow-50 text-yellow-700 text-sm rounded border border-yellow-200">
+                        <div className="mt-2 text-center p-3 bg-yellow-50 text-yellow-700 text-sm rounded border border-yellow-200">
                             Your session has expired. Please login again.
                         </div>
                     )}
@@ -97,7 +103,7 @@ const Login = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white ${loading ? 'bg-primary-400' : 'bg-primary-600 hover:bg-primary-700'} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500`}
+                            className={`group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white ${loading ? 'bg-primary/50' : 'bg-primary hover:bg-primary/90'} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary`}
                         >
                             {loading ? 'Logging in...' : 'Sign in'}
                         </button>
@@ -106,7 +112,7 @@ const Login = () => {
                 <div className="text-center">
                     <p className="text-sm text-gray-600">
                         Don't have an account?{' '}
-                        <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
+                        <Link to="/register" className="font-medium text-primary hover:text-primary/80">
                             Register here
                         </Link>
                     </p>

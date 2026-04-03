@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
     const { user } = useAuth();
@@ -26,9 +27,13 @@ const Dashboard = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
                         <div className="p-8 bg-primary-50 rounded-xl border-2 border-primary-200 flex flex-col items-center text-center space-y-4">
                             <div className="w-12 h-12 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold text-xl">+</div>
-                            <h3 className="text-xl font-bold text-primary-900">Create New Listing</h3>
-                            <p className="text-primary-700">Start listing your medical supplies for procurement. (Phase 2)</p>
-                            <button className="btn-primary opacity-50 cursor-not-allowed">Coming Soon</button>
+                            <h3 className="text-xl font-bold text-primary-900">{user?.role === 'seller' ? 'Medicine & kit listings' : 'Buy Medicines & Kits'}</h3>
+                            <p className="text-primary-700">
+                              {user?.role === 'seller' ? 'Open your listings: full forms, admin review, then buyer orders.' : 'Browse active catalog and place orders.'}
+                            </p>
+                            <Link className="btn-primary" to={user?.role === 'seller' ? '/dashboard/seller/medicines' : '/marketplace'}>
+                              Open
+                            </Link>
                         </div>
                         <div className="p-8 bg-white rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center text-center space-y-4">
                             <div className="w-12 h-12 bg-gray-100 text-gray-400 rounded-full flex items-center justify-center font-bold text-xl">?</div>

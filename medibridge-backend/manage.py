@@ -4,9 +4,8 @@ from app import create_app, db, bcrypt
 from app.models.users import User
 
 app = create_app(os.getenv('FLASK_CONFIG') or 'default')
-cli = FlaskGroup(create_app=lambda _: app)
 
-@cli.command('seed-admin')
+@app.cli.command('seed-admin')
 def seed_admin():
     """Seeds the first admin user from environment variables."""
     email = os.environ.get('ADMIN_EMAIL', 'admin@medibridge.com')
@@ -30,12 +29,14 @@ def seed_admin():
     db.session.commit()
     print(f"Admin user {email} created successfully.")
 
-@cli.command('init-db')
+@app.cli.command('init-db')
 def init_db():
     """Initializes the database by creating all tables."""
     with app.app_context():
         db.create_all()
         print("Database tables created.")
+
+cli = FlaskGroup(create_app=lambda: create_app(os.getenv('FLASK_CONFIG') or 'default'))
 
 if __name__ == '__main__':
     cli()

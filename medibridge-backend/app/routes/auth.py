@@ -6,22 +6,32 @@ from flask_jwt_extended import (
     get_jwt, 
     jwt_required
 )
-from .. import db, bcrypt
+from .. import db, bcrypt, limiter
 from ..models.users import User
 from ..models.token_blocklist import TokenBlocklist
 from ..utils.response_helper import success_response, error_response
+from ..utils.jwt_helpers import add_to_blocklist
+from ..utils.sanitizer import sanitize_string
+from ..utils.audit_logger import (
+    log_action,
+    USER_REGISTERED,
+    USER_LOGIN,
+    USER_LOGOUT,
+    USER_LOGIN_FAILED,
+)
 
 auth_bp = Blueprint('auth', __name__)
 
 @auth_bp.route('/register', methods=['POST'])
+@limiter.limit("10 per hour")
 def register():
-    data = request.get_json()
+    data = request.get_json() or {}
     
     # Basic validation
-    name = data.get('name')
-    email = data.get('email')
+    name = sanitize_string(data.get('name'), max_length=100)
+    email = sanitize_string(data.get('email'), max_length=150).lower()
     password = data.get('password')
-    role = data.get('role')
+    role = sanitize_string(data.get('role'), max_length=20)
 
     if not all([name, email, password, role]):
         return error_response("Missing required fields", "FIELDS_REQUIRED", 400)
@@ -44,13 +54,15 @@ def register():
     
     db.session.add(new_user)
     db.session.commit()
+    log_action(new_user.id, USER_REGISTERED, 'user', new_user.id, {"role": role})
 
     return success_response(message="User registered successfully. Status: Pending", status_code=201)
 
 @auth_bp.route('/login', methods=['POST'])
+@limiter.limit("20 per hour")
 def login():
-    data = request.get_json()
-    email = data.get('email')
+    data = request.get_json() or {}
+    email = sanitize_string(data.get('email'), max_length=150).lower()
     password = data.get('password')
 
     if not email or not password:
@@ -59,6 +71,7 @@ def login():
     user = User.query.filter_by(email=email).first()
 
     if not user or not bcrypt.check_password_hash(user.password_hash, password):
+        log_action(None, USER_LOGIN_FAILED, 'user', user.id if user else None, {"email": email})
         return error_response("Invalid email or password", "INVALID_CREDENTIALS", 401)
 
     if user.status == 'rejected':
@@ -67,6 +80,7 @@ def login():
     # Tokens
     access_token = create_access_token(identity=str(user.id))
     refresh_token = create_refresh_token(identity=str(user.id))
+    log_action(user.id, USER_LOGIN, 'user', user.id, {"role": user.role})
 
     return success_response(
         data={
@@ -79,23 +93,31 @@ def login():
 
 @auth_bp.route('/refresh', methods=['POST'])
 @jwt_required(refresh=True)
+@limiter.limit("30 per hour")
 def refresh():
     identity = get_jwt_identity()
     access_token = create_access_token(identity=identity)
     return success_response(data={"access_token": access_token})
 
 @auth_bp.route('/logout', methods=['POST'])
-@jwt_required(refresh=True)
+@jwt_required()
 def logout():
     jti = get_jwt()["jti"]
-    db.session.add(TokenBlocklist(jti=jti))
-    db.session.commit()
+    add_to_blocklist(jti)
+    try:
+        db.session.add(TokenBlocklist(jti=jti))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+    identity = get_jwt_identity()
+    user_id = int(identity) if identity else None
+    log_action(user_id, USER_LOGOUT, 'user', user_id, {})
     return success_response(message="Successfully logged out")
 
 @auth_bp.route('/me', methods=['GET'])
 @jwt_required()
 def get_me():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     user = User.query.get(user_id)
     if not user:
         return error_response("User not found", "USER_NOT_FOUND", 404)

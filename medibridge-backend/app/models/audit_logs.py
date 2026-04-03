@@ -7,7 +7,7 @@ class AuditLog(db.Model):
     __tablename__ = 'audit_logs'
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    actor_id: Mapped[int] = mapped_column(ForeignKey('users.id'), index=True, nullable=False)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'), index=True, nullable=True)
     action: Mapped[str] = mapped_column(String(100), nullable=False)
     target_type: Mapped[str] = mapped_column(String(50), nullable=True) # e.g., 'entity', 'user'
     target_id: Mapped[int] = mapped_column(Integer, nullable=True)
